@@ -152,6 +152,10 @@ static class TutorialImagePatch
             Plugin.Log.LogInfo("[TutorialImage] HandleSprite: replacement file found, loading");
             LoadAndReplace(popup, path);
         }
+        else if (!Config.CollectTutorialImages.Value)
+        {
+            Plugin.Log.LogInfo("[TutorialImage] HandleSprite: no replacement, dumping disabled, skipping");
+        }
         else if (!_alreadySaved.Contains(name))
         {
             Plugin.Log.LogInfo("[TutorialImage] HandleSprite: no replacement, saving original");

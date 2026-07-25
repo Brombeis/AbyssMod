@@ -40,6 +40,7 @@ namespace AbyssMod
         public static ConfigEntry<string> MTApiKey;
         public static ConfigEntry<bool> CollectText;
         public static ConfigEntry<bool> ClassifyText;
+        public static ConfigEntry<bool> CollectTutorialImages;
         #endregion
 
         #region MachineTranslation
@@ -165,6 +166,12 @@ namespace AbyssMod
                 "ClassifyText",
                 true,
                 "Auto-classify collected strings into subcategories (equipment_effect, facility, bar, mission, materials, abyss_code, dialogue, system, ui_misc) rather than lumping everything into ui_misc."
+            );
+            CollectTutorialImages = Plugin.ConfigFile.Bind(
+                "Collector",
+                "CollectTutorialImages",
+                false,
+                "Dump untranslated tutorial banner images to BepInEx/Translation/en/Tutorial/ for translators to fill in. Existing replacement images in that folder are still loaded when this is disabled."
             );
             #endregion
 
