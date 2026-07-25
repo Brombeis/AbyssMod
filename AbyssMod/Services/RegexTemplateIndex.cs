@@ -30,6 +30,9 @@ public sealed class RegexTemplateIndex
 
     private static readonly Regex Slot = new(@"\{\[([^\]]+)\]\}", RegexOptions.Compiled);
     private static readonly Regex ColorTag = new(@"</?color[^>]*>", RegexOptions.Compiled);
+    // ASCII space, tab, NBSP (U+00A0), narrow NBSP (U+202F), thin space (U+2009),
+    // ideographic space (U+3000), BOM/ZWNBSP (U+FEFF).
+    private static readonly Regex SpaceVariants = new(@"[ \t   　﻿]+", RegexOptions.Compiled);
 
     public void Rebuild(Dictionary<string, string> dict, IReadOnlyDictionary<string, string> keySources = null)
     {
@@ -166,14 +169,15 @@ public sealed class RegexTemplateIndex
         if (string.IsNullOrEmpty(text) || (_exact.Count == 0 && _templates.Count == 0))
             return false;
 
-        if (_exact.TryGetValue(text, out result))
-            return true;
+        if (_exact.TryGetValue(text, out result) && !string.IsNullOrEmpty(result))
+            return NormalizeValue(ref result);
+        result = null;
 
         string norm = Normalize(text);
-        if (_exactNorm.TryGetValue(norm, out var entry))
+        if (_exactNorm.TryGetValue(norm, out var entry) && !string.IsNullOrEmpty(entry.Value))
         {
             result = entry.Value;
-            return true;
+            return NormalizeValue(ref result);
         }
 
         foreach (var t in _templates)
@@ -204,13 +208,31 @@ public sealed class RegexTemplateIndex
             // A captured value may already carry its '%', while the EN template also
             // has a literal '%' right after the slot → collapse the doubled sign.
             result = result.Replace("%%", "%").Replace("％％", "％");
+            NormalizeValue(ref result);
             return !string.IsNullOrEmpty(result);
         }
 
         return false;
     }
 
-    private static string Normalize(string s) => StripColor(NormalizeBrackets(s));
+    // Converts literal \n (0x5C 0x6E, from copy-pasting JSON escape sequences) to a
+    // real newline (0x0A) so keys and values round-trip correctly regardless of how
+    // the translator entered them.
+    private static bool NormalizeValue(ref string s)
+    {
+        s = s.Replace("\\n", "\n");
+        return !string.IsNullOrEmpty(s);
+    }
+
+    // Translators copy-paste keys from the dump JSON as raw text, so literal \n
+    // (0x5C 0x6E) ends up in the file instead of a real newline (0x0A). Normalize both.
+    private static string Normalize(string s)
+    {
+        s = StripColor(NormalizeBrackets(s));
+        s = s.Replace("\\n", "\n");
+        s = SpaceVariants.Replace(s, "");
+        return s.Trim();
+    }
 
     private static string NormalizeBrackets(string s) =>
         s.Replace('「', '【').Replace('」', '】');
