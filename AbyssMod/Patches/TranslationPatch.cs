@@ -108,6 +108,7 @@ public static class TranslationPatch
             if (
                 !string.IsNullOrEmpty(message)
                 && translation.TryGetValue(message, out string tMessage)
+                && !string.IsNullOrEmpty(tMessage)
             )
                 message = tMessage;
         }
@@ -150,6 +151,7 @@ public static class TranslationPatch
                 if (
                     !string.IsNullOrEmpty(message)
                     && translation.TryGetValue(message, out string tMessage)
+                    && !string.IsNullOrEmpty(tMessage)
                 )
                     message = tMessage;
             }
@@ -179,6 +181,7 @@ public static class TranslationPatch
             if (
                 !string.IsNullOrEmpty(message)
                 && translation.TryGetValue(message, out string tMessage)
+                && !string.IsNullOrEmpty(tMessage)
             )
                 messageData.Message = tMessage;
         }
@@ -197,6 +200,7 @@ public static class TranslationPatch
             if (
                 !string.IsNullOrEmpty(message)
                 && translation.TryGetValue(message, out string tMessage)
+                && !string.IsNullOrEmpty(tMessage)
             )
                 data.Message = tMessage;
         }

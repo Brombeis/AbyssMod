@@ -59,10 +59,12 @@ public static class TextTranslator
                 return templated;
         }
 
+        var abilityDescs = trans?.AbilityDescriptions;
         if (Config.CollectText.Value
             && HasKana(text)
             && (texts == null || !texts.ContainsKey(text))
-            && (names == null || !names.ContainsKey(text)))
+            && (names == null || !names.ContainsKey(text))
+            && (abilityDescs == null || !abilityDescs.ContainsKey(text)))
             TextCollector.Record(category, text);
 
         return text;
