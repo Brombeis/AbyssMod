@@ -361,7 +361,7 @@ public class TranslationManager
             else
             {
                 Logger.Warn($"Translations loaded failed: {novelId}");
-                Plugin.RunOnMainThread(() => Toast.Warn("Load failed", $"Scenario ID: {novelId}"));
+                Plugin.RunOnMainThread(() => Toast.Warn("Missing Translation for Current Scenario", $"Scenario ID: {novelId}"));
             }
             tcs.SetResult();
         }
