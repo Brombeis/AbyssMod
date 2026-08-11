@@ -128,8 +128,16 @@ public class TranslationManager
         await _cache.FetchManifestAsync();
 
         var tasks = new Dictionary<string, Task<Dictionary<string, string>>>();
+        int skipped = 0;
         foreach (string type in TranslationPaths.EnumerateMasterDictTypes())
+        {
+            if (!_cache.IsTypePublished(type))
+            {
+                skipped++;
+                continue;
+            }
             tasks[type] = _cache.LoadAsync(type);
+        }
 
         foreach (
             string legacy in new[]
@@ -141,9 +149,12 @@ public class TranslationManager
             }
         )
         {
-            if (!tasks.ContainsKey(legacy))
+            if (!tasks.ContainsKey(legacy) && _cache.IsTypePublished(legacy))
                 tasks[legacy] = _cache.LoadAsync(legacy);
         }
+
+        if (skipped > 0)
+            Logger.Info($"Skipped {skipped} dict types not published for {Config.TranslationLanguage.Value}.");
 
         await Task.WhenAll(tasks.Values);
 

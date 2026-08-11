@@ -215,21 +215,16 @@ public sealed class RegexTemplateIndex
         return false;
     }
 
-    // Converts literal \n (0x5C 0x6E, from copy-pasting JSON escape sequences) to a
-    // real newline (0x0A) so keys and values round-trip correctly regardless of how
-    // the translator entered them.
     private static bool NormalizeValue(ref string s)
     {
-        s = s.Replace("\\n", "\n");
+        s = s.Replace("\\r", "").Replace("\\n", "\n");
         return !string.IsNullOrEmpty(s);
     }
 
-    // Translators copy-paste keys from the dump JSON as raw text, so literal \n
-    // (0x5C 0x6E) ends up in the file instead of a real newline (0x0A). Normalize both.
     private static string Normalize(string s)
     {
         s = StripColor(NormalizeBrackets(s));
-        s = s.Replace("\\n", "\n");
+        s = s.Replace("\\r", "").Replace("\\n", "\n");
         s = SpaceVariants.Replace(s, "");
         return s.Trim();
     }

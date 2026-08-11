@@ -613,6 +613,16 @@ namespace AbyssMod.Services
         /// 从清单中获取指定类型/ID 组合的预期哈希值。
         /// </summary>
         /// <returns>清单不包含此资源时返回 null。</returns>
+        public bool IsTypePublished(string type)
+        {
+            if (_manifest == null)
+                return true;
+            if (GetManifestHash(type, null) != null)
+                return true;
+
+            return File.Exists(TranslationPaths.BuildCachePath(_cacheDir, type, _language));
+        }
+
         private string GetManifestHash(string type, string id)
         {
             if (_manifest == null)
