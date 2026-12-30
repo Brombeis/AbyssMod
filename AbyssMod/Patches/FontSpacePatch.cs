@@ -64,7 +64,9 @@ public static class FontSpacePatch
         // We jump it forward past any run of spaces so they all appear at once.
         var idx = (int)__instance._textCount;
         var startIdx = idx;
-        while (idx < letters.Count && !letters[idx].isNewLineCode && letters[idx].rawText == " ")
+        // Stop on the last letter: reaching letters.Count is how the game detects a finished message,
+        // and it must get there by itself so that it also starts waiting for the click.
+        while (idx < letters.Count - 1 && !letters[idx].isNewLineCode && letters[idx].rawText == " ")
         {
             idx++;
         }
