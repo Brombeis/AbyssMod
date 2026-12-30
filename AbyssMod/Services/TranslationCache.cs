@@ -663,6 +663,7 @@ namespace AbyssMod.Services
                 var response = await _client.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                     return await response.Content.ReadFromJsonAsync<T>();
+                Logger.Warn($"HTTP GET non-success status {(int)response.StatusCode} for {url}");
             }
             catch (Exception e)
             {
@@ -711,9 +712,20 @@ namespace AbyssMod.Services
         /// </summary>
         private static string HashFile(string path)
         {
-            var json = File.ReadAllText(path, Utf8);
-            var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
-            return GetHash(dict);
+            try
+            {
+                var json = File.ReadAllText(path, Utf8);
+                var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+                return GetHash(dict);
+            }
+            catch (Exception e)
+            {
+                // Corrupt cache file (e.g. truncated write) → treat as a hash mismatch so
+                // callers fall back to a fresh remote fetch instead of crashing the whole
+                // translation load pipeline.
+                Logger.Warn($"Failed to hash cache file {path}, treating as stale: {e.Message}");
+                return null;
+            }
         }
 
         /// <summary>
