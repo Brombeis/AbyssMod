@@ -21,6 +21,7 @@ public static class PatchManager
         Harmony.CreateAndPatchAll(typeof(GeneralTextPatch));
         Harmony.CreateAndPatchAll(typeof(MasterDataTranslationPatch));
         Harmony.CreateAndPatchAll(typeof(FontSpacePatch));
+        Harmony.CreateAndPatchAll(typeof(DialogueThirdLinePatch));
         Harmony.CreateAndPatchAll(typeof(TutorialImagePatch));
 #if DEBUG
         Harmony.CreateAndPatchAll(typeof(DebugPatch));
